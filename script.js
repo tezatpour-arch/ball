@@ -1,5 +1,5 @@
 // ============================================
-// script.js - نسخه کامل با آپلود آهنگ و گالری اسلایدر
+// script.js - نسخه نهایی با رفع کامل مشکلات پخش
 // ============================================
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -74,7 +74,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const bigHeart = document.getElementById('bigHeart');
     const explosionWrap = document.getElementById('explosionWrap');
 
-    function createExplosion(x, y, count = 30) {
+    window.createExplosion = function(x, y, count = 30) {
+        if (!explosionWrap) return;
+        
         const hearts = ['💙', '💖', '💗', '💕', '💓', '♥️', '🩵', '💜'];
         const colors = ['#3b82f6', '#60a5fa', '#93c5fd', '#1d4ed8', '#2563eb'];
 
@@ -99,20 +101,20 @@ document.addEventListener('DOMContentLoaded', function() {
             explosionWrap.appendChild(el);
             setTimeout(() => el.remove(), 3000);
         }
-    }
+    };
 
     if (bigHeart) {
         bigHeart.addEventListener('click', function(e) {
             const rect = this.getBoundingClientRect();
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
-            createExplosion(x, y, 40);
+            window.createExplosion(x, y, 40);
 
             setTimeout(() => {
                 for (let i = 0; i < 8; i++) {
                     const rx = Math.random() * window.innerWidth;
                     const ry = Math.random() * window.innerHeight;
-                    setTimeout(() => createExplosion(rx, ry, 15), i * 150);
+                    setTimeout(() => window.createExplosion(rx, ry, 15), i * 150);
                 }
             }, 300);
         });
@@ -121,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const rect = this.getBoundingClientRect();
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
-            createExplosion(x, y, 10);
+            window.createExplosion(x, y, 10);
         });
     }
 
@@ -135,13 +137,13 @@ document.addEventListener('DOMContentLoaded', function() {
             const rect = this.getBoundingClientRect();
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
-            createExplosion(x, y, 25);
+            window.createExplosion(x, y, 25);
 
             setTimeout(() => {
                 for (let i = 0; i < 5; i++) {
                     const rx = Math.random() * window.innerWidth;
                     const ry = Math.random() * window.innerHeight;
-                    setTimeout(() => createExplosion(rx, ry, 12), i * 200);
+                    setTimeout(() => window.createExplosion(rx, ry, 12), i * 200);
                 }
             }, 400);
         });
@@ -150,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const rect = this.getBoundingClientRect();
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
-            createExplosion(x, y, 8);
+            window.createExplosion(x, y, 8);
         });
     }
 
@@ -164,7 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const rect = this.getBoundingClientRect();
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
-            createExplosion(x, y, 20);
+            window.createExplosion(x, y, 20);
 
             const about = document.getElementById('about');
             if (about) {
@@ -189,12 +191,13 @@ document.addEventListener('DOMContentLoaded', function() {
     reveals.forEach(el => revealObserver.observe(el));
 
     // ==========================================
-    // 7. MUSIC PLAYER - با مسیرهای صحیح فایل‌های شما
+    // 7. MUSIC PLAYER - نسخه کاملاً اصلاح‌شده
     // ==========================================
     let songs = [];
     let currentSong = 0;
     let isPlaying = false;
     let audio = null;
+    let isLoading = false;
 
     const playBtn = document.getElementById('playBtn');
     const playIcon = document.getElementById('playIcon');
@@ -202,9 +205,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const songTitle = document.getElementById('songTitle');
     const songArtist = document.getElementById('songArtist');
     const songList = document.getElementById('songList');
-    const songCount = document.getElementById('songCount');
 
-    // ===== آهنگ‌های پیش‌فرض با مسیرهای فایل‌های شما =====
+    // ===== آهنگ‌های پیش‌فرض با مسیرهای صحیح =====
     const defaultSongs = [
         { title: 'Strawberry Moon', artist: 'Fiko', duration: '3:45', src: 'assets/songs/song1.mp3' },
         { title: 'Midnight Thoughts', artist: 'Fiko', duration: '4:12', src: 'assets/songs/song2.mp3' },
@@ -213,7 +215,27 @@ document.addEventListener('DOMContentLoaded', function() {
         { title: 'Eternal Sunshine', artist: 'Fiko', duration: '3:20', src: 'assets/songs/song5.mp3' }
     ];
 
-    // ===== بارگذاری آهنگ‌های ذخیره شده =====
+    // ===== بررسی وجود فایل‌ها =====
+    function checkAllSongs() {
+        console.log('🔍 بررسی فایل‌های آهنگ...');
+        defaultSongs.forEach((song, index) => {
+            fetch(song.src, { method: 'HEAD' })
+                .then(response => {
+                    if (response.ok) {
+                        console.log(`✅ فایل ${index+1}: ${song.title} - موجود است`);
+                    } else {
+                        console.error(`❌ فایل ${index+1}: ${song.title} - پیدا نشد! (${response.status})`);
+                        console.error(`   مسیر: ${song.src}`);
+                    }
+                })
+                .catch(error => {
+                    console.error(`❌ فایل ${index+1}: ${song.title} - خطا در بررسی!`);
+                    console.error(`   خطا: ${error.message}`);
+                });
+        });
+    }
+
+    // ===== بارگذاری آهنگ‌ها =====
     function loadSongs() {
         const saved = localStorage.getItem('playlist_songs');
         if (saved) {
@@ -229,6 +251,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (songs.length > 0) {
             updateSong(0);
         }
+        // بررسی فایل‌ها بعد از 1 ثانیه
+        setTimeout(checkAllSongs, 1000);
     }
 
     // ===== ذخیره آهنگ‌ها =====
@@ -246,13 +270,12 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (songs.length === 0) {
             songList.innerHTML = `
-                <div class="empty-state" id="emptyState">
+                <div class="empty-state">
                     <span>🎵</span>
                     <p>هیچ آهنگی وجود ندارد</p>
                     <p class="empty-sub">برای افزودن آهنگ روی دکمه 📤 کلیک کنید</p>
                 </div>
             `;
-            if (songCount) songCount.textContent = '🎧 0 songs';
             return;
         }
 
@@ -275,6 +298,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             div.addEventListener('click', function() {
                 const idx = parseInt(this.dataset.idx);
+                console.log(`🎵 انتخاب آهنگ ${idx+1}: ${songs[idx].title}`);
                 if (isPlaying) pauseAudio();
                 currentSong = idx;
                 updateSong(idx);
@@ -283,63 +307,149 @@ document.addEventListener('DOMContentLoaded', function() {
             
             songList.appendChild(div);
         });
-        
-        if (songCount) songCount.textContent = `🎧 ${songs.length} songs`;
     }
 
-    // ===== مقداردهی Audio =====
+    // ===== مقداردهی Audio با مدیریت کامل خطا =====
     function initAudio(index) {
         if (audio) {
             audio.pause();
             audio = null;
         }
         
-        if (!songs[index]) return;
+        if (!songs[index]) {
+            console.error('❌ آهنگ شماره', index, 'وجود ندارد');
+            showToast('❌ آهنگ مورد نظر یافت نشد!');
+            return;
+        }
+        
+        const song = songs[index];
+        console.log(`🎵 تلاش برای پخش: ${song.title}`);
+        console.log(`📁 مسیر: ${song.src}`);
+        
+        isLoading = true;
         
         try {
-            audio = new Audio(songs[index].src);
+            audio = new Audio(song.src);
+            
+            // رویدادهای کامل برای دیباگ
+            audio.addEventListener('loadstart', function() {
+                console.log(`⏳ شروع بارگذاری: ${song.title}`);
+            });
+            
+            audio.addEventListener('loadedmetadata', function() {
+                console.log(`📊 متادیتا: ${song.title} - مدت: ${audio.duration || 'نامشخص'} ثانیه`);
+            });
+            
+            audio.addEventListener('canplaythrough', function() {
+                console.log(`✅ آماده پخش: ${song.title}`);
+                isLoading = false;
+            });
             
             audio.addEventListener('timeupdate', function() {
-                if (audio && audio.duration) {
+                if (audio && audio.duration && !isNaN(audio.duration)) {
                     const pct = (audio.currentTime / audio.duration) * 100;
-                    if (progressFill) progressFill.style.width = pct + '%';
+                    if (progressFill) {
+                        progressFill.style.width = Math.min(pct, 100) + '%';
+                    }
                 }
             });
             
+            audio.addEventListener('playing', function() {
+                console.log(`▶️ در حال پخش: ${song.title}`);
+                isPlaying = true;
+                if (playIcon) playIcon.textContent = '⏸';
+            });
+            
+            audio.addEventListener('pause', function() {
+                console.log(`⏸️ مکث: ${song.title}`);
+            });
+            
             audio.addEventListener('ended', function() {
+                console.log(`⏹️ پایان: ${song.title}`);
                 nextSong();
             });
             
             audio.addEventListener('error', function(e) {
-                console.error('❌ خطا در پخش آهنگ:', songs[index].title, e);
-                showToast('❌ خطا در پخش آهنگ! لطفاً آهنگ دیگری انتخاب کنید.');
+                console.error(`❌ خطا در پخش: ${song.title}`);
+                isLoading = false;
+                
+                if (audio.error) {
+                    console.error(`   کد خطا: ${audio.error.code}`);
+                    console.error(`   پیام: ${audio.error.message || 'نامشخص'}`);
+                    
+                    let errorMessage = '❌ خطا در پخش! ';
+                    switch(audio.error.code) {
+                        case 1: 
+                            errorMessage += 'بارگذاری لغو شد.';
+                            break;
+                        case 2: 
+                            errorMessage += 'فایل پیدا نشد! مسیر را بررسی کنید.';
+                            console.error(`   مسیر: ${song.src}`);
+                            break;
+                        case 3: 
+                            errorMessage += 'فرمت پشتیبانی نمی‌شود.';
+                            break;
+                        case 4: 
+                            errorMessage += 'خطای ناشناخته.';
+                            break;
+                        default: 
+                            errorMessage += 'خطای ناشناخته.';
+                    }
+                    showToast(errorMessage);
+                }
+                
+                // تلاش برای آهنگ بعدی بعد از 2 ثانیه
+                if (songs.length > 1) {
+                    setTimeout(() => {
+                        console.log('⏩ تلاش برای آهنگ بعدی...');
+                        nextSong();
+                    }, 2000);
+                }
             });
             
+            // بارگذاری آهنگ
             audio.load();
+            
         } catch (error) {
             console.error('❌ خطا در مقداردهی audio:', error);
+            isLoading = false;
+            showToast('❌ خطا در بارگذاری آهنگ!');
         }
     }
 
-    // ===== پخش آهنگ =====
+    // ===== پخش آهنگ با مدیریت بهتر =====
     function playAudio() {
+        if (isLoading) {
+            showToast('⏳ در حال بارگذاری آهنگ...');
+            return;
+        }
+        
         if (!audio) {
             initAudio(currentSong);
+            // منتظر بمان تا audio آماده شود
+            setTimeout(() => {
+                if (audio) {
+                    audio.play().catch(error => {
+                        console.error('❌ خطا در پخش:', error);
+                        showToast('❌ خطا در پخش آهنگ!');
+                    });
+                }
+            }, 500);
+            return;
         }
-        if (audio) {
-            audio.play().then(() => {
-                isPlaying = true;
-                if (playIcon) playIcon.textContent = '⏸';
-                document.querySelectorAll('.song-wave').forEach(el => {
-                    el.style.display = 'flex';
-                });
-            }).catch(error => {
-                console.error('❌ خطا در پخش:', error);
-                isPlaying = false;
-                if (playIcon) playIcon.textContent = '▶';
-                showToast('❌ خطا در پخش آهنگ! لطفاً دوباره تلاش کنید.');
+        
+        audio.play().then(() => {
+            isPlaying = true;
+            if (playIcon) playIcon.textContent = '⏸';
+            document.querySelectorAll('.song-wave').forEach(el => {
+                el.style.display = 'flex';
             });
-        }
+        }).catch(error => {
+            console.error('❌ خطا در شروع پخش:', error);
+            isPlaying = false;
+            if (playIcon) playIcon.textContent = '▶';
+            showToast('❌ خطا در پخش آهنگ! لطفاً دوباره تلاش کنید.');
+        });
     }
 
     // ===== توقف آهنگ =====
@@ -367,10 +477,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         initAudio(index);
         if (progressFill) progressFill.style.width = '0%';
-        
-        if (isPlaying) {
-            playAudio();
-        }
     }
 
     // ===== تغییر وضعیت پخش =====
@@ -379,8 +485,22 @@ document.addEventListener('DOMContentLoaded', function() {
             showToast('🎵 هیچ آهنگی در لیست وجود ندارد!');
             return;
         }
+        
+        if (isLoading) {
+            showToast('⏳ در حال بارگذاری آهنگ...');
+            return;
+        }
+        
         if (!audio) {
             initAudio(currentSong);
+            setTimeout(() => {
+                if (audio) {
+                    audio.play().catch(error => {
+                        console.error('❌ خطا:', error);
+                    });
+                }
+            }, 500);
+            return;
         }
         
         if (isPlaying) {
@@ -395,8 +515,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (songs.length === 0) return;
         if (isPlaying) pauseAudio();
         currentSong = (currentSong + 1) % songs.length;
+        console.log(`⏩ آهنگ بعدی: ${currentSong+1}`);
         updateSong(currentSong);
-        playAudio();
+        // پخش خودکار با تاخیر
+        setTimeout(() => {
+            playAudio();
+        }, 300);
     }
 
     // ===== Toast Notification =====
@@ -404,11 +528,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const toast = document.createElement('div');
         toast.style.cssText = `
             position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.8); color: white; padding: 12px 24px;
-            border-radius: 12px; font-size: 14px; z-index: 9999;
+            background: rgba(0,0,0,0.85); color: white; padding: 14px 28px;
+            border-radius: 14px; font-size: 15px; z-index: 9999;
             font-family: sans-serif; animation: fadeInUp 0.5s ease;
             backdrop-filter: blur(10px); direction: rtl;
             text-align: center; max-width: 90%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
         `;
         toast.textContent = message;
         document.body.appendChild(toast);
@@ -416,7 +542,7 @@ document.addEventListener('DOMContentLoaded', function() {
             toast.style.opacity = '0';
             toast.style.transition = 'opacity 0.5s ease';
             setTimeout(() => toast.remove(), 500);
-        }, 3000);
+        }, 4000);
     }
 
     // ===== رویدادها =====
@@ -441,8 +567,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (songs.length === 0) return;
             if (isPlaying) pauseAudio();
             currentSong = (currentSong - 1 + songs.length) % songs.length;
+            console.log(`⏪ آهنگ قبلی: ${currentSong+1}`);
             updateSong(currentSong);
-            playAudio();
+            setTimeout(() => {
+                playAudio();
+            }, 300);
         }
     });
 
@@ -555,8 +684,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
             
-            if (typeof createExplosion === 'function') {
-                createExplosion(x, y, 30);
+            if (typeof window.createExplosion === 'function') {
+                window.createExplosion(x, y, 30);
             }
             
             this.style.transform = 'scale(0.9)';
@@ -609,6 +738,7 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('%c💖 Made with love by Fiko 💖', 'font-size: 18px; color: #60a5fa;');
     console.log('%c🎵 Music player loaded successfully!', 'font-size: 14px; color: #8b5cf6;');
     console.log('%c📁 Songs path: assets/songs/song1-5.mp3', 'font-size: 14px; color: #10b981;');
+    console.log('%c🔍 Checking song files...', 'font-size: 14px; color: #f59e0b;');
     console.log('%c❤️ Click the BIG HEART for explosion!', 'font-size: 14px; color: #3b82f6;');
 
     console.log('✅ All features loaded successfully!');
