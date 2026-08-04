@@ -210,13 +210,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const fileInput = document.getElementById('fileInput');
 
     // ===== آهنگ‌های پیش‌فرض =====
-    const defaultSongs = [
-        { title: 'Strawberry Moon', artist: 'Fiko', duration: '3:45', src: 'assets/song1.mp3' },
-        { title: 'Midnight Thoughts', artist: 'Fiko', duration: '4:12', src: 'assets/song2.mp3' },
-        { title: 'Butterfly Effect', artist: 'Fiko', duration: '3:58', src: 'assets/song3.mp3' },
-        { title: 'Soft Dreams', artist: 'Fiko', duration: '4:30', src: 'assets/song4.mp3' },
-        { title: 'Eternal Sunshine', artist: 'Fiko', duration: '3:20', src: 'assets/song5.mp3' }
-    ];
+   const defaultSongs = [
+    { title: 'Strawberry Moon', artist: 'Fiko', duration: '3:45', src: 'assets/songs/song1.mp3' },
+    { title: 'Midnight Thoughts', artist: 'Fiko', duration: '4:12', src: 'assets/songs/song2.mp3' },
+    { title: 'Butterfly Effect', artist: 'Fiko', duration: '3:58', src: 'assets/songs/song3.mp3' },
+    { title: 'Soft Dreams', artist: 'Fiko', duration: '4:30', src: 'assets/songs/song4.mp3' },
+    { title: 'Eternal Sunshine', artist: 'Fiko', duration: '3:20', src: 'assets/songs/song5.mp3' }
+];
 
     // ===== بارگذاری آهنگ‌های ذخیره شده =====
     function loadSongs() {
